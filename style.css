@@ -1,0 +1,120 @@
+body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    background-color: #f4f4f4;
+    /* --- PROPIEDADES PARA EL FONDO DE IMAGEN --- */
+    background-image: url('img/Fondochristmas.jpg'); /* 1. Ruta de tu imagen */
+    background-size: cover;                      /* 2. Asegura que la imagen cubra toda la pantalla */
+    background-repeat: no-repeat;                /* 3. Evita que la imagen se repita */
+    background-position: center center;          /* 4. Centra la imagen */
+    background-attachment: fixed;                /* 5. Fija la imagen para que no se mueva al hacer scroll */
+}
+
+.login-container {
+    background: #dae1d8;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    width: 300px;
+    text-align: center;
+}
+
+h2 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.input-group {
+    margin-bottom: 15px;
+    text-align: left;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.input-group input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box; /* Incluye padding y borde en el ancho total */
+}
+
+button {
+    background-color: #5cb85c;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 20px;
+    width: 100%;
+}
+
+button:hover {
+    background-color: #4cae4c;
+}
+
+#mensaje {
+    margin-top: 20px;
+    color: green;
+    font-weight: bold;
+}
+
+.hidden {
+    display: none;
+}
+
+/* style.css (Nuevas Líneas al final) */
+
+/* --- ESTILOS DE PAPÁ NOEL --- */
+#papanoel-trineo {
+    position: fixed; /* Fija la posición relativa a la ventana */
+    top: -15px;       /* Distancia desde la parte superior de la pantalla */
+    width: 200px;    /* Ajusta el tamaño del trineo */
+    z-index: 15;     /* Asegura que esté sobre todos los demás elementos */
+    
+    /* Inicia la animación "volarTrineo" */
+    animation: volarTrineo 20s linear infinite;
+    /* 40s: duración de un viaje | linear: velocidad constante | infinite: se repite */
+}
+
+/* --- DEFINICIÓN DE LA ANIMACIÓN --- */
+@keyframes volarTrineo {
+    /* 0% (Inicio de la animación) */
+    0% {
+        /* Comienza completamente fuera de la pantalla, a la izquierda */
+        transform: translateX(-50vw); 
+    }
+    /* 100% (Fin de la animación) */
+    100% {
+        /* Termina completamente fuera de la pantalla, a la derecha */
+        transform: translateX(500px); 
+    }
+}
+
+/* Estilo para el título encima del login */
+.title-login {
+    /* Posicionamiento: Ajusta según cómo esté centrado tu .login-container */
+    position: absolute; 
+    top: 20%; /* O el valor que mejor funcione con tu fondo */
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10; /* Asegura que esté por encima de otros elementos */
+
+    /* Estilo visual */
+    color: white; /* Color del texto */
+    font-size: 2.5rem; /* Tamaño de letra grande */
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); /* Sombra para que destaque del fondo */
+    text-align: center;
+    width: 90%; /* Asegura que el texto no se salga del contenedor en móviles */
+    max-width: 600px;
+}

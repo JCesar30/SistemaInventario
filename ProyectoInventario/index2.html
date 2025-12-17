@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FileMaster - Gestión de Archivos Avanzada</title>
+    <style>
+        /* ==================================== */
+        /* === 1. CSS (Estilos Refactorizados) === */
+        /* ==================================== */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #004d99;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            width: 98%;
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        h2 {
+            border-bottom: 2px solid #004d99;
+            padding-bottom: 10px;
+            margin-top: 30px;
+            color: #004d99;
+        }
+        
+        /* Contenedores de Fieldset (A, B, C, E) */
+        #documentForm {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            padding: 20px 0;
+        }
+        
+        fieldset {
+            flex: 1 1 300px; /* Base flexible */
+            border: 1px solid #004d99;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        legend {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #004d99;
+            padding: 0 10px;
+        }
+        
+        .fieldset-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9em;
+        }
+
+        input:not([type="checkbox"]), select, textarea {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #0056b3;
+        }
+
+        /* Tabla y Filtros */
+        .search-filter {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        #searchInput, #filterStatus {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            flex-grow: 1;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+
+        #inventarioTable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            min-width: 1200px;
+        }
+
+        #inventarioTable th, #inventarioTable td {
+            border: 1px solid #eee;
+            padding: 10px;
+            text-align: left;
+        }
+
+        #inventarioTable th {
+            background-color: #eaf1f8;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .action-btns button {
+            margin-right: 5px;
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .btn-delete { background-color: #dc3545; color: white; }
+        .btn-loan { background-color: #ffc107; color: #333; }
+        .btn-return { background-color: #28a745; color: white; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+        .status-badge:hover { opacity: 0.8; }
+
+        .status-Archivado { background-color: #28aa45; color: white; }
+        .status-Prestado { background-color: #ffc107; color: #333; }
+        .status-VENCIDO { background-color: #dc3545; color: white; animation: blink 1s infinite; }
+
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        /* Modal */
+        .modal { display: none; position: fixed; z-index: 10; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.4); }
+        .modal-content { background-color: #fefefe; margin: 5% auto; padding: 20px; border: 1px solid #888; width: 90%; max-width: 600px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; }
+        .close:hover, .close:focus { color: #000; text-decoration: none; cursor: pointer; }
+
+        /* Sección de Reportes */
+        #reportes-section {
+            background-color: #eaf1f8;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+        }
+        .report-filters {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr) auto;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>📚 FileMaster - Sistema de Gestión de Archivo</h1>
+    </header>
+
+    <div class="container">
+        
+        <section>
+            <h2>📝 Registrar Nuevo Documento</h2>
+            <form id="documentForm">
+                
+                <fieldset>
+                    <legend>A. Identificación y Descripción</legend>
+                    <div class="fieldset-content">
+                        <div class="form-group full-width"><label for="nombre">Nombre / Asunto:</label><input type="text" id="nombre" required></div>
+                        <div class="form-group"><label for="tipo">Tipo Documental:</label>
+                            <select id="tipo" required><option value="PDF">PDF</option><option value="DOCX">DOCX</option><option value="Imagen">Imagen</option><option value="Contrato Original">Contrato Original</option><option value="Acta">Acta</option></select>
+                        </div>
+                        <div class="form-group"><label for="fechaDocumento">Fecha del Documento (Creación):</label><input type="date" id="fechaDocumento" required></div>
+                        <div class="form-group"><label for="codigoSerie">Código de la Serie:</label><input type="text" id="codigoSerie" placeholder="Ej: RH-005"></div>
+                        <div class="form-group"><label for="unidadProductora">Unidad Productora:</label><input type="text" id="unidadProductora" placeholder="Ej: Dpto. Finanzas"></div>
+                        <div class="form-group full-width"><label for="volumen">Volumen / Folios:</label><input type="text" id="volumen" placeholder="Ej: 200 folios"></div>
+                    </div>
+                </fieldset>
+                
+                <fieldset>
+                    <legend>B. Localización y Conservación</legend>
+                    <div class="fieldset-content">
+                        <div class="form-group full-width"><label for="ubicacion">Ubicación Física:</label><input type="text" id="ubicacion" required placeholder="Ej: Estante B3, Caja 14"></div>
+                        <div class="form-group full-width"><label for="rutaDigital">Ruta/URL Digital:</label><input type="text" id="rutaDigital" placeholder="Ej: link/al/archivo.pdf"></div>
+                        <div class="form-group"><label for="valorDocumental">Valor Documental:</label>
+                            <select id="valorDocumental"><option value="Legal">Legal</option><option value="Histórico">Histórico</option><option value="Administrativo">Administrativo</option></select>
+                        </div>
+                        <div class="form-group"><label for="condicionConservacion">Condición:</label><input type="text" id="condicionConservacion" placeholder="Ej: Excelente"></div>
+                    </div>
+                </fieldset>
+                
+                <fieldset>
+                    <legend>C. Trazabilidad y E. Disposición Final</legend>
+                    <div class="fieldset-content">
+                        <div class="form-group"><label for="usuarioRegistra">Usuario que Registra:</label><input type="text" id="usuarioRegistra" required></div>
+                        <div class="form-group"><label for="custodio">Responsable / Custodio:</label><input type="text" id="custodio" required></div>
+                        <div class="form-group"><label for="plazoRetencion">Plazo de Retención (Años):</label><input type="number" id="plazoRetencion" min="0" value="10"></div>
+                        <div class="form-group"><label for="disposicionFinal">Disposición Final:</label>
+                            <select id="disposicionFinal"><option value="Conservacion Total">Conservación Total</option><option value="Eliminacion">Eliminación</option></select>
+                        </div>
+                        <button type="submit" class="full-width">Guardar Registro Documental</button>
+                    </div>
+                </fieldset>
+
+            </form>
+        </section>
+        
+        <hr>
+
+        <section id="inventario-lista">
+            <h2>📦 Inventario Actual (<span id="total-registros">0</span>)</h2>
+            <div class="search-filter">
+                <input type="text" id="searchInput" placeholder="Buscar por Nombre, ID, Ubicación..." onkeyup="filtrarInventario()">
+                <select id="filterStatus" onchange="filtrarInventario()">
+                    <option value="">Mostrar Todo (Estatus)</option>
+                    <option value="Archivado">Archivado</option>
+                    <option value="Prestado">Prestado</option>
+                    <option value="VENCIDO">Vencido</option>
+                </select>
+            </div>
+            <div class="table-container">
+                <table id="inventarioTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Asunto</th>
+                            <th>Ubicación</th>
+                            <th>Valor Doc.</th>
+                            <th>Estatus</th>
+                            <th>Fecha Doc.</th>
+                            <th>Reg. Por</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <hr>
+
+        <section id="reportes-section">
+            <h2>📊 Reportes y Exportación</h2>
+            <div class="report-filters">
+                <select id="reportArea">
+                    <option value="">Filtro por Área (Solicitante)</option>
+                </select>
+                <select id="reportUser">
+                    <option value="">Filtro por Usuario (Registro)</option>
+                </select>
+                <select id="reportValor">
+                    <option value="">Filtro por Valor Documental</option>
+                </select>
+                <input type="date" id="reportFechaDoc" onchange="exportarReporte()">
+                <button onclick="exportarReporte()">Generar Reporte (CSV)</button>
+            </div>
+        </section>
+    </div>
+    
+    <div id="loanModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('loanModal')">&times;</span>
+            <h3 id="modalTitle">📝 Gestionar Préstamo | ID: <span id="modalDocId"></span></h3>
+            <div id="loanAlert" style="color:red; font-weight:bold; margin-bottom:10px;"></div>
+            
+            <form id="loanForm">
+                <fieldset>
+                    <legend>D. Gestión de Préstamo</legend>
+                    <div class="fieldset-content">
+                        <div class="form-group"><label for="personaPrestamo">Prestar a:</label><input type="text" id="personaPrestamo" required></div>
+                        <div class="form-group"><label for="areaSolicitante">Área Solicitante:</label><input type="text" id="areaSolicitante" required></div>
+                        <div class="form-group"><label for="fechaPrestamo">Fecha de Préstamo:</label><input type="date" id="fechaPrestamo" required></div>
+                        <div class="form-group"><label for="fechaLimite">Fecha Límite Devolución:</label><input type="date" id="fechaLimite" required></div>
+                        <div class="form-group full-width"><label for="observacionesPrestamo">Observaciones:</label><textarea id="observacionesPrestamo"></textarea></div>
+                    </div>
+                </fieldset>
+                <input type="hidden" id="currentDocId">
+                <div class="fieldset-content" style="margin-top: 15px;">
+                    <button type="submit" class="btn primary">Guardar/Actualizar Préstamo</button>
+                    <button type="button" class="btn-return" style="background-color:#28a745; color: white;" onclick="devolverDocumento(document.getElementById('currentDocId').value)">Confirmar Devolución</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* ==================================== */
+        /* === 2. JavaScript (Lógica Avanzada) === */
+        /* ==================================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            let inventario = JSON.parse(localStorage.getItem('inventarioDocumental')) || [];
+            const form = document.getElementById('documentForm');
+            const tableBody = document.querySelector('#inventarioTable tbody');
+            const totalRegistros = document.getElementById('total-registros');
+            const loanForm = document.getElementById('loanForm');
+            const modal = document.getElementById('loanModal');
+            
+            // Inicialización del contador de ID
+            let currentIdCounter = inventario.length > 0 
+                ? Math.max(...inventario.map(doc => parseInt(doc.id.split('-')[1])))
+                : 0;
+
+            const generarId = () => {
+                currentIdCounter++;
+                return 'INV-' + currentIdCounter.toString().padStart(4, '0');
+            };
+
+            const guardarInventario = () => {
+                localStorage.setItem('inventarioDocumental', JSON.stringify(inventario));
+                renderizarTabla();
+                cargarFiltrosReporte();
+            };
+
+            // Helpers de Fecha
+            const formatDateTime = (isoString) => {
+                if (!isoString) return '';
+                const date = new Date(isoString);
+                return `${date.toLocaleDateString()} ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+            };
+
+            const getDaysDifference = (date1, date2) => {
+                const diffTime = Math.abs(date2.getTime() - date1.getTime());
+                return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            };
+
+            // Función para determinar el estatus y la alerta
+            const checkStatus = (doc) => {
+                if (doc.estatus !== 'Prestado') return doc.estatus;
+                
+                const limite = new Date(doc.fechaLimite);
+                const hoy = new Date();
+                hoy.setHours(0, 0, 0, 0); // Normalizar a medianoche
+                limite.setHours(0, 0, 0, 0);
+
+                if (hoy > limite) {
+                    const diasDemora = getDaysDifference(hoy, limite);
+                    doc.diasDemora = diasDemora; // Guardar la demora temporalmente
+                    return 'VENCIDO';
+                }
+                return 'Prestado';
+            };
+
+            // Renderizado del badge de estatus (incluye click para Prestado)
+            const getStatusBadge = (doc) => {
+                const status = checkStatus(doc);
+                let html = `<span class="status-badge status-${status}"`;
+                
+                if (status === 'Prestado' || status === 'VENCIDO') {
+                    html += ` onclick="openLoanModal('${doc.id}', true)">`;
+                    if (status === 'VENCIDO') {
+                         html += `⚠️ VENCIDO (${doc.diasDemora} días)`;
+                    } else {
+                        html += `Prestado`;
+                    }
+                } else {
+                    html += `>`;
+                    html += `Archivado`;
+                }
+                html += `</span>`;
+                return html;
+            };
+
+            // Función principal para dibujar la tabla
+            const renderizarTabla = (datos = inventario) => {
+                tableBody.innerHTML = '';
+                totalRegistros.textContent = datos.length;
+
+                datos.forEach(doc => {
+                    const row = tableBody.insertRow();
+                    
+                    // Colores de filas para vencimiento
+                    const status = checkStatus(doc);
+                    if (status === 'VENCIDO') {
+                        row.style.backgroundColor = '#fce4e4';
+                    }
+
+                    row.insertCell().textContent = doc.id;
+                    row.insertCell().textContent = doc.nombre;
+                    row.insertCell().textContent = doc.ubicacion;
+                    row.insertCell().textContent = doc.valorDocumental;
+                    row.insertCell().innerHTML = getStatusBadge(doc); // Usa la función de badge
+                    row.insertCell().textContent = doc.fechaDocumento;
+                    row.insertCell().textContent = doc.usuarioRegistra;
+                    
+                    // Columna de Acciones
+                    const actionCell = row.insertCell();
+                    actionCell.classList.add('action-btns');
+
+                    const deleteButton = document.createElement('button');
+                    deleteButton.textContent = 'Eliminar';
+                    deleteButton.classList.add('btn-delete');
+                    deleteButton.onclick = () => eliminarDocumento(doc.id);
+                    actionCell.appendChild(deleteButton);
+                    
+                    if (status === 'Archivado') {
+                        const loanButton = document.createElement('button');
+                        loanButton.textContent = 'Prestar';
+                        loanButton.classList.add('btn-loan');
+                        loanButton.onclick = () => openLoanModal(doc.id, false);
+                        actionCell.appendChild(loanButton);
+                    }
+                });
+            };
+            
+            // --- Registro de Documento (CRUD) ---
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const now = new Date();
+                
+                const nuevoDocumento = {
+                    id: generarId(),
+                    nombre: document.getElementById('nombre').value,
+                    tipo: document.getElementById('tipo').value,
+                    fechaDocumento: document.getElementById('fechaDocumento').value,
+                    codigoSerie: document.getElementById('codigoSerie').value,
+                    unidadProductora: document.getElementById('unidadProductora').value,
+                    volumen: document.getElementById('volumen').value,
+                    ubicacion: document.getElementById('ubicacion').value,
+                    rutaDigital: document.getElementById('rutaDigital').value,
+                    valorDocumental: document.getElementById('valorDocumental').value,
+                    condicionConservacion: document.getElementById('condicionConservacion').value,
+                    usuarioRegistra: document.getElementById('usuarioRegistra').value,
+                    custodio: document.getElementById('custodio').value,
+                    fechaRegistro: now.toISOString(),
+                    plazoRetencion: document.getElementById('plazoRetencion').value,
+                    disposicionFinal: document.getElementById('disposicionFinal').value,
+                    // D. Gestión de Préstamo (Estado inicial)
+                    estatus: 'Archivado', 
+                    personaPrestamo: '',
+                    areaSolicitante: '',
+                    fechaPrestamo: '',
+                    fechaLimite: '',
+                    observacionesPrestamo: '',
+                    tiempoPrestamo: null // Nuevo campo para el tiempo en días
+                };
+
+                inventario.push(nuevoDocumento);
+                guardarInventario();
+                form.reset();
+            });
+
+            const eliminarDocumento = (id) => {
+                if (confirm(`¿Está seguro de eliminar el registro ${id}?`)) {
+                    inventario = inventario.filter(doc => doc.id !== id);
+                    guardarInventario();
+                }
+            };
+            
+            // --- Funciones de Préstamo, Devolución y Modal ---
+            window.openLoanModal = (id, isEditing) => {
+                const doc = inventario.find(d => d.id === id);
+                document.getElementById('currentDocId').value = id;
+                document.getElementById('modalDocId').textContent = id;
+                document.getElementById('loanAlert').innerHTML = ''; // Limpiar alerta
+                
+                if (isEditing) {
+                    document.getElementById('modalTitle').textContent = `📝 Editar Préstamo | ID: ${id}`;
+                    document.getElementById('personaPrestamo').value = doc.personaPrestamo;
+                    document.getElementById('areaSolicitante').value = doc.areaSolicitante;
+                    document.getElementById('fechaPrestamo').value = doc.fechaPrestamo ? doc.fechaPrestamo.substring(0, 10) : '';
+                    document.getElementById('fechaLimite').value = doc.fechaLimite ? doc.fechaLimite.substring(0, 10) : '';
+                    document.getElementById('observacionesPrestamo').value = doc.observacionesPrestamo;
+
+                    const status = checkStatus(doc);
+                    if (status === 'VENCIDO') {
+                        document.getElementById('loanAlert').innerHTML = `🚨 **ALERTA**: Préstamo vencido por **${doc.diasDemora} días**.`;
+                    }
+                } else {
+                    document.getElementById('modalTitle').textContent = `📝 Registrar Préstamo | ID: ${id}`;
+                    loanForm.reset();
+                    // Establecer fecha de préstamo por defecto al día de hoy
+                    document.getElementById('fechaPrestamo').value = new Date().toISOString().substring(0, 10);
+                }
+                
+                modal.style.display = 'block';
+            };
+            
+            window.closeModal = (modalId) => {
+                document.getElementById(modalId).style.display = 'none';
+                loanForm.reset();
+                renderizarTabla(); // Recargar tabla para limpiar posibles colores de fila
+            };
+
+            loanForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('currentDocId').value;
+                const docIndex = inventario.findIndex(doc => doc.id === id);
+                
+                if (docIndex > -1) {
+                    const fPrestamo = new Date(document.getElementById('fechaPrestamo').value);
+                    const fLimite = new Date(document.getElementById('fechaLimite').value);
+                    const tiempoPrestamoDias = getDaysDifference(fPrestamo, fLimite);
+
+                    inventario[docIndex].estatus = 'Prestado';
+                    inventario[docIndex].personaPrestamo = document.getElementById('personaPrestamo').value;
+                    inventario[docIndex].areaSolicitante = document.getElementById('areaSolicitante').value; // Nuevo campo
+                    inventario[docIndex].fechaPrestamo = document.getElementById('fechaPrestamo').value;
+                    inventario[docIndex].fechaLimite = document.getElementById('fechaLimite').value;
+                    inventario[docIndex].observacionesPrestamo = document.getElementById('observacionesPrestamo').value;
+                    inventario[docIndex].tiempoPrestamo = tiempoPrestamoDias; // Nuevo campo calculado
+                    
+                    guardarInventario();
+                    closeModal('loanModal');
+                }
+            });
+            
+            window.devolverDocumento = (id) => {
+                if (confirm(`¿Confirmar la devolución del documento ${id}?`)) {
+                    const docIndex = inventario.findIndex(doc => doc.id === id);
+                    if (docIndex > -1) {
+                        // Limpiar campos de préstamo y cambiar estatus
+                        inventario[docIndex].estatus = 'Archivado';
+                        inventario[docIndex].personaPrestamo = '';
+                        inventario[docIndex].areaSolicitante = '';
+                        inventario[docIndex].fechaPrestamo = '';
+                        inventario[docIndex].fechaLimite = '';
+                        inventario[docIndex].observacionesPrestamo = '';
+                        inventario[docIndex].tiempoPrestamo = null;
+
+                        guardarInventario();
+                        closeModal('loanModal');
+                    }
+                }
+            };
+
+            // --- Funciones de Filtrado y Búsqueda ---
+            window.filtrarInventario = () => {
+                const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+                const statusFilter = document.getElementById('filterStatus').value;
+                
+                let resultadosFiltrados = inventario;
+
+                // 1. Filtrar por Estatus (incluyendo VENCIDO)
+                if (statusFilter) {
+                    resultadosFiltrados = resultadosFiltrados.filter(doc => checkStatus(doc) === statusFilter);
+                }
+
+                // 2. Filtrar por Término de Búsqueda
+                resultadosFiltrados = resultadosFiltrados.filter(doc => 
+                    doc.nombre.toLowerCase().includes(searchTerm) ||
+                    doc.id.toLowerCase().includes(searchTerm) ||
+                    doc.ubicacion.toLowerCase().includes(searchTerm)
+                );
+                
+                renderizarTabla(resultadosFiltrados);
+            };
+
+            // --- Funciones de Reporte y Exportación ---
+            const cargarFiltrosReporte = () => {
+                const areas = [...new Set(inventario.map(d => d.areaSolicitante).filter(a => a))].sort();
+                const usuarios = [...new Set(inventario.map(d => d.usuarioRegistra).filter(u => u))].sort();
+                const valores = [...new Set(inventario.map(d => d.valorDocumental).filter(v => v))].sort();
+
+                const selectArea = document.getElementById('reportArea');
+                const selectUser = document.getElementById('reportUser');
+                const selectValor = document.getElementById('reportValor');
+
+                [selectArea, selectUser, selectValor].forEach(sel => sel.innerHTML = `<option value="">Filtro por ${sel.id.replace('report', '')}</option>`);
+
+                areas.forEach(area => selectArea.innerHTML += `<option value="${area}">${area}</option>`);
+                usuarios.forEach(user => selectUser.innerHTML += `<option value="${user}">${user}</option>`);
+                valores.forEach(valor => selectValor.innerHTML += `<option value="${valor}">${valor}</option>`);
+            };
+
+            window.exportarReporte = () => {
+                const filterArea = document.getElementById('reportArea').value;
+                const filterUser = document.getElementById('reportUser').value;
+                const filterValor = document.getElementById('reportValor').value;
+                const filterFecha = document.getElementById('reportFechaDoc').value;
+
+                let reporteFiltrado = inventario.filter(doc => {
+                    const matchArea = !filterArea || doc.areaSolicitante === filterArea;
+                    const matchUser = !filterUser || doc.usuarioRegistra === filterUser;
+                    const matchValor = !filterValor || doc.valorDocumental === filterValor;
+                    const matchFecha = !filterFecha || doc.fechaDocumento === filterFecha;
+                    return matchArea && matchUser && matchValor && matchFecha;
+                });
+
+                if (reporteFiltrado.length === 0) {
+                    alert("No se encontraron registros con los filtros seleccionados.");
+                    return;
+                }
+
+                // Generar CSV
+                const header = [
+                    "ID", "Nombre/Asunto", "Tipo Documental", "Fecha Documento", "Ubicacion", "Valor Documental",
+                    "Usuario Registra", "Fecha Registro", "Estatus", "Persona Prestamo", "Area Solicitante", 
+                    "Fecha Limite", "Dias Demora", "Tiempo Prestamo (Dias)"
+                ];
+                
+                let csvContent = header.join(";") + "\n";
+                
+                reporteFiltrado.forEach(doc => {
+                    const status = checkStatus(doc);
+                    const row = [
+                        doc.id, doc.nombre.replace(/;/g, ","), doc.tipo, doc.fechaDocumento, doc.ubicacion, 
+                        doc.valorDocumental, doc.usuarioRegistra, formatDateTime(doc.fechaRegistro), status, 
+                        doc.personaPrestamo.replace(/;/g, ","), doc.areaSolicitante, doc.fechaLimite, 
+                        status === 'VENCIDO' ? doc.diasDemora : 0, doc.tiempoPrestamo
+                    ];
+                    csvContent += row.join(";") + "\n";
+                });
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', `Reporte_FileMaster_${new Date().toISOString().substring(0, 10)}.csv`);
+                link.click();
+            };
+
+            // Inicializar al cargar la página
+            renderizarTabla();
+            cargarFiltrosReporte();
+            
+            // Exponer funciones globales necesarias
+            window.eliminarDocumento = eliminarDocumento;
+            window.openLoanModal = openLoanModal;
+            window.devolverDocumento = devolverDocumento;
+        });
+    </script>
+</body>
+</html>
